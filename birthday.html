@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday!</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Pacifico&display=swap');
+
+        :root {
+            --primary-color: #ff6f61; /* Coral */
+            --secondary-color: #ff9a8d; /* Light Coral */
+            --tertiary-color: #f7d794; /* Pastel Yellow */
+            --quaternary-color: #a4e6ff; /* Light Blue */
+            --quinary-color: #b1a4ff; /* Light Purple */
+            --background-color: #fff9e6; /* Creamy White */
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--background-color);
+            position: relative;
+            font-family: 'Pacifico', cursive;
+            color: var(--primary-color);
+            min-height: 100vh;
+            overflow: hidden; /* Prevents scrolling during splash screen */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        
+        /* Splash page styles */
+        #splash-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--background-color);
+            z-index: 200;
+            transition: opacity 1s ease-out, visibility 1s ease-out;
+        }
+
+        #splash-page.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        #splash-page h1 {
+            font-size: 2.4rem;
+            color: var(--primary-color);
+            text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+            font-family: 'Dancing Script', cursive;
+        }
+
+        #enter-button {
+            padding: 11px 21px;
+            font-size: 1.05rem;
+            color: white;
+            background-color: var(--primary-color);
+            border: none;
+            border-radius: 50px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            font-family: sans-serif;
+            margin-top: 20px;
+        }
+
+        #enter-button:hover {
+            background-color: #e65548;
+            transform: translateY(-3px);
+        }
+
+        /* Main content styles */
+        .main-content {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 2s ease-in 1s, visibility 2s ease-in 1s;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 800px;
+        }
+        
+        .main-content.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .background-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            z-index: -1;
+            opacity: 0.1;
+        }
+
+        .background-grid::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj4KICA8cGF0aCBmaWxsPSJyZ2JhKDAsIDAsIDAsIDAuMDUpIiBkPSJNIDUwLDk1IEEgMjAsMjAgMCAwLDAgMTAsNjUsIEMgMTAsNDAgMjUsMjAgNTAsMTAgQyA3NSwyMCA5MCw0MCA5MCw2NSBBIDIwLDIwIDAgMCwwIDUwLDk1IFogIiAvPgo8L3N2Zz4=');
+            background-repeat: repeat;
+            background-size: 50px 50px;
+        }
+
+        .content-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            width: 90%;
+            max-width: 800px;
+            background-color: rgba(255, 255, 255, 0.7);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin: 20px auto;
+            z-index: 10;
+        }
+
+        .birthday-text {
+            font-size: 3.123vw;
+            text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.2);
+            animation: text-pop-in 2s ease-out forwards;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .birthday-message {
+            font-size: 1.54vw;
+            color: #555;
+            margin-top: 10px;
+            opacity: 0;
+            animation: text-fade-in 2s ease-out 2s forwards;
+        }
+        
+        .user-message {
+            font-size: 1.8vw;
+            color: #777;
+            margin-top: 10px;
+            font-style: italic;
+            opacity: 0;
+            animation: text-fade-in 2s ease-out 2s forwards;
+        }
+
+        .photo-gallery {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+            opacity: 0;
+            animation: gallery-fade-in 1.5s ease-out 4s forwards;
+            width: 100%;
+            align-items: center;
+        }
+
+        .photo-gallery img {
+            width: 210px;
+            height: 210px;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease-in-out;
+            justify-self: center;
+            cursor: pointer;
+        }
+
+        .photo-gallery img:hover {
+            transform: scale(1.05) rotate(3deg);
+        }
+        
+        .next-page-button {
+            margin-top: 30px;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            color: white;
+            background-color: var(--primary-color);
+            border: none;
+            border-radius: 50px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            font-family: sans-serif;
+        }
+
+        .next-page-button:hover {
+            background-color: #e65548;
+            transform: translateY(-3px);
+        }
+
+        .secret-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            font-size: 2.5vw;
+            font-style: italic;
+            color: #333;
+            z-index: 20;
+            opacity: 0;
+            transition: transform 0.5s ease-out, opacity 0.5s ease-out;
+        }
+
+        .secret-message.show {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+        }
+
+        /* Styles for the new letter pop-up */
+        .letter-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 30;
+        }
+
+        .letter-popup.show {
+            display: flex;
+        }
+
+        .letter-content {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh; /* Set a max height */
+            overflow-y: auto; /* Enable vertical scrolling */
+            text-align: center;
+            position: relative;
+        }
+
+        .letter-content h2 {
+            color: var(--primary-color);
+            font-size: 2rem;
+            margin-bottom: 20px;
+            font-family: 'Dancing Script', cursive;
+        }
+
+        .letter-text {
+            font-size: 1.14rem;
+            line-height: 1.6;
+            text-align: left;
+            white-space: pre-wrap;
+            color: #555;
+            margin-bottom: 20px;
+        }
+        
+        .close-button {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            background: transparent;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #555;
+            line-height: 1;
+            transition: transform 0.2s ease-in-out;
+            z-index: 40;
+            text-decoration: none;
+        }
+
+        .close-button:hover {
+            transform: scale(1.1);
+        }
+
+        /* Styles for full image popup */
+        .image-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        .image-popup.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        .image-popup-content {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+            border-radius: 15px;
+        }
+
+        .image-popup-close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 3rem;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.2s ease-in-out;
+        }
+
+        .image-popup-close:hover {
+            transform: scale(1.1);
+        }
+        
+        /* Back button styling */
+        .back-button {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            padding: 10px;
+            background: transparent;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--primary-color);
+            line-height: 1;
+            transition: transform 0.2s ease-in-out;
+            z-index: 40;
+            text-decoration: none;
+        }
+        .back-button:hover {
+            transform: scale(1.1);
+        }
+
+        @keyframes text-pop-in {
+            0% { transform: scale(0); opacity: 0; }
+            80% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes text-fade-in {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        @keyframes gallery-fade-in {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Mobile Responsiveness --- */
+        @media (max-width: 600px) {
+            .background-grid {
+                grid-template-columns: 1fr;
+            }
+            .content-container {
+                padding: 10px;
+                width: 95%;
+            }
+            #splash-page h1 {
+                font-size: 6vw;
+            }
+
+            .birthday-text {
+                font-size: 4.4vw;
+            }
+
+            .birthday-message {
+                font-size: 3vw;
+            }
+            
+            .user-message {
+                font-size: 2.5vw;
+            }
+
+            .photo-gallery {
+                display: flex;
+                flex-direction: column;
+                gap: 15px;
+            }
+            .photo-gallery img {
+                width: 150px;
+                height: 150px;
+            }
+
+            .secret-message, .letter-content {
+                font-size: 4vw;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="splash-page">
+        <h1>Hello maah!</h1>
+        <button id="enter-button">Next</button>
+    </div>
+
+    <div class="main-content" id="main-content">
+        <button class="back-button" id="back-button">&#8592;</button>
+        <div class="background-grid"></div>
+        <div class="content-container">
+            <div class="birthday-text">Happiest Birthday chota packet🧿!</div>
+            <div class="birthday-message">Wishing you a day filled with joy, laughter, and all the things that make you happy!</div>
+            <div class="photo-gallery">
+                <!-- Add your own photos here. You can get a direct image link from a service like Imgur.
+                     Just duplicate the <img> tag for each new photo you want to add.
+                     Example: <img src="YOUR_IMAGE_LINK_HERE" alt="Description of your photo"> -->
+            </div>
+            <button class="next-page-button" id="open-letter-button">A letter for you</button>
+        </div>
+    </div>
+
+    <!-- The secret message element, initially hidden -->
+    <div class="secret-message">
+        Just for you! We're so glad to have you in our lives. Cheers to another amazing year!
+    </div>
+    
+    <!-- The new letter writing popup -->
+    <div class="letter-popup" id="letter-popup">
+        <div class="letter-content">
+            <button class="close-button" id="close-letter-button">&#8592;</button>
+            <h2>Yohhhh gurlll</h2>
+            <div class="letter-text">
+               <p>Happy Happy Happiest Birthday sriii❤🌍💎...may your day be as special as you are🌝...sending all my love to you on this very special day🫴🏻💕...may you be gifted  with life's biggest joys and never ending bliss💗...you deserves the best maah✨...enjoy every moment and make new memories with the people you love🫶🏻...You are truly one of the sweetest souls we've ever had the pleasure of knowing, and your presence in our life has been an absolute blessing😇...Your kindness, warmth, and positivity light up the world around you...You have a heart of gold...May your day be filled with laughter,surrounded by friends and family who adore you just as much as we do🤗...This year, we wish for you a world of beautiful moments, adventures, and endless happiness and love🪄...may all your dreams turn into reality💌... whatever you seek may you find, whatever you wish may it be fulfilled on your birthday and always🤞🏻...we hope all the love and joy you've given to others come back to you in abundance...Thank you for being the wonderful person you are💖...you hold a special place in our heart maah🤍...you are the prettiest one as like the moon🌕🧿...you are loved so much more than you know🤗...we will never regret in my life is that choosing you as our bestfriend🥹...we are so grateful to have you in our life💫🫶🏻...you deserves the tons of love💓...love you so so so sooooooooooooooooooooooooo much🫀🫂♾</p>
+        </div>
+    </div>
+
+    <!-- The new full-image popup -->
+    <div class="image-popup" id="image-popup">
+        <span class="image-popup-close" id="image-popup-close">&times;</span>
+        <img class="image-popup-content" id="popup-image" src="" alt="Full-size image">
+    </div>
+
+    <script>
+        window.onload = function() {
+            const splashPage = document.getElementById('splash-page');
+            const enterButton = document.getElementById('enter-button');
+            const mainContent = document.getElementById('main-content');
+            const birthdayText = document.querySelector('.birthday-text');
+            const secretMessage = document.querySelector('.secret-message');
+            const openLetterButton = document.getElementById('open-letter-button');
+            const letterPopup = document.getElementById('letter-popup');
+            const closeLetterButton = document.getElementById('close-letter-button');
+            const imagePopup = document.getElementById('image-popup');
+            const popupImage = document.getElementById('popup-image');
+            const imagePopupClose = document.getElementById('image-popup-close');
+            const photoGallery = document.querySelector('.photo-gallery');
+            const backButton = document.getElementById('back-button');
+
+            let secretMessageShown = false;
+
+            enterButton.addEventListener('click', () => {
+                // Hide the splash page with a fade-out effect
+                splashPage.classList.add('hidden');
+                
+                // Show the main content after a slight delay
+                setTimeout(() => {
+                    mainContent.classList.add('show');
+                    document.body.style.overflow = 'auto'; // Re-enable scrolling
+                }, 1000);
+            });
+            
+            backButton.addEventListener('click', () => {
+                // Hide the main content
+                mainContent.classList.remove('show');
+                
+                // Show the splash page with a fade-in effect
+                splashPage.classList.remove('hidden');
+                document.body.style.overflow = 'hidden'; // Prevent scrolling on splash page
+            });
+
+            birthdayText.addEventListener('click', () => {
+                if (!secretMessageShown) {
+                    secretMessage.classList.add('show');
+                    secretMessageShown = true;
+                }
+            });
+
+            openLetterButton.addEventListener('click', () => {
+                letterPopup.classList.add('show');
+            });
+            
+            closeLetterButton.addEventListener('click', () => {
+                letterPopup.classList.remove('show');
+            });
+            
+            photoGallery.addEventListener('click', (event) => {
+                if (event.target.tagName === 'IMG') {
+                    popupImage.src = event.target.src;
+                    imagePopup.classList.add('show');
+                }
+            });
+
+            imagePopupClose.addEventListener('click', () => {
+                imagePopup.classList.remove('show');
+            });
+
+            imagePopup.addEventListener('click', (event) => {
+                if (event.target === imagePopup) {
+                    imagePopup.classList.remove('show');
+                }
+            });
+        };
+    </script>
+</body>
+</html>
